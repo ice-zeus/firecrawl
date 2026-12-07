@@ -272,7 +272,6 @@ export async function crawlStatusController(
 
   let outputBulkB: {
     data: Document[];
-    // PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: the next-page link keeps the forwarded prefix.
     next: string | undefined;
   };
 
@@ -326,6 +325,7 @@ export async function crawlStatusController(
     // Only completed documents are paged, so a finished job's cursor ends after
     // its last one. `completed` is read before this page, so a full or
     // size-capped page keeps the cursor for jobs that finished meanwhile.
+    // PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: the next-page link keeps the forwarded prefix.
     next:
       outputBulkA.status === "scraping" ||
       (outputBulkA.completed ?? 0) > start + iteratedOver ||

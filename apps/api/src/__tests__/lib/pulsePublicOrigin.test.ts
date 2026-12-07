@@ -1,5 +1,5 @@
 // PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: the forwarded prefix reaches absolute links only when it is one plain segment.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   pulseForwardedPrefix,
@@ -21,7 +21,13 @@ describe("Pulse public origin", () => {
     expect(pulsePublicOrigin(req)).toBe("https://api.pulse.example");
   });
 
-  it.each(["/firecrawl", "/fc", "/firecrawl-2", "/v2"])(
+  it("keeps the native origin for a request object without get", () => {
+    expect(pulsePublicOrigin({ protocol: "http", host: "api1:3002" })).toBe(
+      "http://api1:3002",
+    );
+  });
+
+  it.each(["/firecrawl", "/fc", "/firecrawl-2", "/fire_crawl"])(
     "appends the valid prefix %s",
     prefix => {
       const req = request({ "x-forwarded-prefix": prefix });
@@ -36,7 +42,6 @@ describe("Pulse public origin", () => {
     "/firecrawl/",
     "/firecrawl/v2",
     "/Firecrawl",
-    "/fire_crawl",
     "/fire crawl",
     "/firecrawl?x=1",
     "/firecrawl#x",
@@ -52,24 +57,36 @@ describe("Pulse public origin", () => {
     expect(pulsePublicOrigin(req)).toBe("https://api.pulse.example");
   });
 
+  it("no controller builds an absolute link from the bare protocol and host", () => {
+    const root = join(__dirname, "../../controllers");
+    const files = readdirSync(root, { recursive: true, encoding: "utf8" })
+      .filter(file => file.endsWith(".ts") && !file.includes("__tests__"));
+    expect(files.length).toBeGreaterThan(20);
+    for (const file of files) {
+      const source = readFileSync(join(root, file), "utf8");
+      expect([file, /\$\{req\.protocol\}:\/\//.test(source)]).toEqual([file, false]);
+      expect([file, /\$\{protocol\}:\/\//.test(source)]).toEqual([file, false]);
+      expect([file, /`\/v[12]\/interact\//.test(source)]).toEqual([file, false]);
+    }
+  });
+
   it.each([
     "v1/batch-scrape.ts",
     "v1/crawl-status.ts",
     "v1/crawl.ts",
     "v2/agent-list.ts",
     "v2/batch-scrape.ts",
+    "v2/browser.ts",
     "v2/crawl-status.ts",
     "v2/crawl.ts",
     "v2/monitor.ts",
     "v2/parse-upload.ts",
-  ])("%s builds its absolute links from the public origin", file => {
+  ])("%s builds its links from the forwarded prefix", file => {
     const source = readFileSync(
       join(__dirname, "../../controllers", file),
       "utf8",
     );
-    expect(source).toContain("pulsePublicOrigin(req)");
-    expect(source).not.toMatch(/req\.protocol\s*\}?:\/\//);
-    expect(source).not.toMatch(/\$\{protocol\}:\/\//);
+    expect(source).toMatch(/pulse(PublicOrigin|ForwardedPrefix)\(req\)/);
   });
 
   it("builds the links the controllers return under the prefix", () => {

@@ -3,15 +3,20 @@
 // it before forwarding and names it in `X-Forwarded-Prefix`. Only one plain
 // lower-case segment is accepted, so a forged or malformed value can never
 // inject a host, a query, a second path segment or a traversal into a link.
-const FORWARDED_PREFIX = /^\/[a-z0-9-]+$/;
+// The character set is the edge's own for `firecrawl_prefix` (apps/proxy routes.go, validPrefix).
+// Unlike X-Forwarded-Proto/-Host, the header is read without `trust proxy`: a client that reaches Firecrawl
+// directly can only change the path of the links in its own response, never their host.
+const FORWARDED_PREFIX = /^\/[a-z0-9_-]+$/;
 
-// Structural, so an Express request (whose `get` is overloaded) and a plain test object both fit.
-type HeaderReader = { get(name: string): string | string[] | undefined };
+// Structural, so an Express request (whose `get` is overloaded) and a plain test object both fit. A request
+// object without `get` (upstream's controller tests build such mocks) has no prefix, exactly as upstream.
+type HeaderReader = { get?(name: string): string | string[] | undefined };
 type OriginRequest = HeaderReader & { protocol: string; host: string };
 
 /** The forwarded path prefix, or "" when the header is absent or invalid. */
 export function pulseForwardedPrefix(req: HeaderReader): string {
-  const value = req.get("x-forwarded-prefix");
+  const value =
+    typeof req.get === "function" ? req.get("x-forwarded-prefix") : undefined;
   return typeof value === "string" && FORWARDED_PREFIX.test(value)
     ? value
     : "";

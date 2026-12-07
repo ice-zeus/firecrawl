@@ -36,6 +36,9 @@ import {
 import { enqueueBrowserSessionActivity } from "../../lib/browser-session-activity";
 import { browserProfileNameSchema } from "../../lib/browser-profiles";
 import { withZeroDataRetention } from "../../lib/otel-tracer";
+// PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: absolute links keep the /firecrawl prefix the edge forwards.
+import { pulseForwardedPrefix } from "../../lib/pulse-public-origin";
+// PULSE-MOD-END PULSE-020
 
 export const browserCreateRequestSchema = z.object({
   ttl: z.number().int().min(30).max(3600).default(600),
@@ -308,7 +311,9 @@ export async function browserReplayController(
       pages: [
         {
           pageId: "0",
-          url: `/v2/interact/${encodeURIComponent(session.id)}/replay/0`,
+          // PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: the replay link keeps the forwarded prefix.
+          url: `${pulseForwardedPrefix(req)}/v2/interact/${encodeURIComponent(session.id)}/replay/0`,
+          // PULSE-MOD-END PULSE-020
           // The desktop stream spans tabs and has no single page URL.
           pageUrl: "",
           startTimeMs: 0,
