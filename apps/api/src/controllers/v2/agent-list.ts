@@ -5,6 +5,9 @@ import { agent_session_settings } from "../../db/schema";
 import { clickhouseClient } from "../../lib/clickhouse-client";
 import { AgentListResponse, ErrorResponse, RequestWithAuth } from "./types";
 import { Response } from "express";
+// PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: absolute links keep the /firecrawl prefix the edge forwards.
+import { pulsePublicOrigin } from "../../lib/pulse-public-origin";
+// PULSE-MOD-END PULSE-020
 
 type RecentAgent = {
   id: string;
@@ -348,8 +351,10 @@ export async function agentListController(
   return res.json({
     success: true,
     agents: page,
+    // PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: the next-page link keeps the forwarded prefix.
     next: hasMore
-      ? `${req.protocol}://${req.host}/v2/agent?before=${new Date(page.slice(-1)[0].createdAt).valueOf()}&beforeId=${encodeURIComponent(page.slice(-1)[0].id)}`
+      ? `${pulsePublicOrigin(req)}/v2/agent?before=${new Date(page.slice(-1)[0].createdAt).valueOf()}&beforeId=${encodeURIComponent(page.slice(-1)[0].id)}`
       : undefined,
+    // PULSE-MOD-END PULSE-020
   });
 }

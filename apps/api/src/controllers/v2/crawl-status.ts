@@ -1,4 +1,7 @@
 import { Response } from "express";
+// PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: absolute links keep the /firecrawl prefix the edge forwards.
+import { pulsePublicOrigin } from "../../lib/pulse-public-origin";
+// PULSE-MOD-END PULSE-020
 import { config } from "../../config";
 import {
   CrawlStatusParams,
@@ -322,6 +325,7 @@ export async function crawlStatusController(
     // Only completed documents are paged, so a finished job's cursor ends after
     // its last one. `completed` is read before this page, so a full or
     // size-capped page keeps the cursor for jobs that finished meanwhile.
+    // PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: the next-page link keeps the forwarded prefix.
     next:
       outputBulkA.status === "scraping" ||
       (outputBulkA.completed ?? 0) > start + iteratedOver ||
@@ -329,8 +333,9 @@ export async function crawlStatusController(
       (outputBulkA.status !== "completed" &&
         doneJobs.length > 0 &&
         doneJobs.length === pageSize)
-        ? `${req.protocol}://${req.host}/v2/${isBatch ? "batch/scrape" : "crawl"}/${req.params.jobId}?skip=${start + iteratedOver}${req.query.limit ? `&limit=${req.query.limit}` : ""}`
+        ? `${pulsePublicOrigin(req)}/v2/${isBatch ? "batch/scrape" : "crawl"}/${req.params.jobId}?skip=${start + iteratedOver}${req.query.limit ? `&limit=${req.query.limit}` : ""}`
         : undefined,
+    // PULSE-MOD-END PULSE-020
   };
 
   // Check for robots.txt blocked URLs and add warning if found

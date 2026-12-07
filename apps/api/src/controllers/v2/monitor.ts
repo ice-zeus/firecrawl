@@ -1,4 +1,7 @@
 import { Response } from "express";
+// PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: absolute links keep the /firecrawl prefix the edge forwards.
+import { pulsePublicOrigin } from "../../lib/pulse-public-origin";
+// PULSE-MOD-END PULSE-020
 import { z } from "zod";
 import { logger as _logger } from "../../lib/logger";
 import { RequestWithAuth } from "./types";
@@ -581,10 +584,11 @@ export async function getMonitorCheckController(
   const nextSkip = skip + pagesWithDiffs.length;
   const next = (() => {
     if (totalPagesForFilter <= nextSkip) return undefined;
+    // PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: the next-page link keeps the forwarded prefix.
     const url = new URL(
-      `/v2/monitor/${monitorId}/checks/${checkId}`,
-      `${req.protocol}://${req.host}`,
+      `${pulsePublicOrigin(req)}/v2/monitor/${monitorId}/checks/${checkId}`,
     );
+    // PULSE-MOD-END PULSE-020
     url.searchParams.set("skip", String(nextSkip));
     url.searchParams.set("limit", String(query.limit));
     if (query.status) url.searchParams.set("status", query.status);
