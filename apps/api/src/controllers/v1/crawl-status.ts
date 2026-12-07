@@ -1,4 +1,7 @@
 import { Response } from "express";
+// PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: absolute links keep the /firecrawl prefix the edge forwards.
+import { pulsePublicOrigin } from "../../lib/pulse-public-origin";
+// PULSE-MOD-END PULSE-020
 import { config } from "../../config";
 import {
   CrawlStatusParams,
@@ -239,6 +242,7 @@ export async function crawlStatusController(
 
   let outputBulkB: {
     data: Document[];
+    // PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: the next-page link keeps the forwarded prefix.
     next: string | undefined;
   };
 
@@ -299,8 +303,9 @@ export async function crawlStatusController(
       (outputBulkA.status !== "completed" &&
         doneJobs.length > 0 &&
         doneJobs.length === pageSize)
-        ? `${req.protocol}://${req.host}/v1/${isBatch ? "batch/scrape" : "crawl"}/${req.params.jobId}?skip=${start + iteratedOver}${req.query.limit ? `&limit=${req.query.limit}` : ""}`
+        ? `${pulsePublicOrigin(req)}/v1/${isBatch ? "batch/scrape" : "crawl"}/${req.params.jobId}?skip=${start + iteratedOver}${req.query.limit ? `&limit=${req.query.limit}` : ""}`
         : undefined,
+    // PULSE-MOD-END PULSE-020
   };
 
   return res.status(200).json({

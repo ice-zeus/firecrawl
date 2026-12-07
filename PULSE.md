@@ -1,4 +1,4 @@
-<!-- PULSE-MOD-BEGIN PULSE-017 2026-10-23 — Pulse: single index of every Pulse change in this fork -->
+<!-- PULSE-MOD-BEGIN PULSE-017 2026-12-07 — Pulse: single index of every Pulse change in this fork -->
 # Pulse changes in this fork
 
 `main` is the official [firecrawl/firecrawl](https://github.com/firecrawl/firecrawl) `main` plus a small set of
@@ -35,5 +35,6 @@ re-record the register in the Pulse repository and rerun its checks before movin
 | PULSE-016 | `apps/api/src/controllers/v2/types.ts` | Accept optional Pulse routing hints in scrape options for the single shared stack |
 | PULSE-018 | `apps/api/src/scraper/scrapeURL/lib/request-context.ts` | Requests with `pulse` routing hints neither read from nor write to the shared index cache. |
 | PULSE-019 | `apps/api/src/scraper/scrapeURL/engines/index/index.ts` `apps/api/src/scraper/scrapeURL/engines/index/__tests__/pulseCacheGuard.test.ts` | A result the private worker never inspected is evaluated before the shared index cache keeps it; a deny, a timeout or an error keeps it out. No cost while `INDEX_DATABASE_URL` is unset. |
+| PULSE-020 | `apps/api/src/lib/pulse-public-origin.ts` `apps/api/src/__tests__/lib/pulsePublicOrigin.test.ts` `apps/api/src/controllers/v1/batch-scrape.ts` `apps/api/src/controllers/v1/crawl-status.ts` `apps/api/src/controllers/v1/crawl.ts` `apps/api/src/controllers/v2/agent-list.ts` `apps/api/src/controllers/v2/batch-scrape.ts` `apps/api/src/controllers/v2/crawl-status.ts` `apps/api/src/controllers/v2/crawl.ts` `apps/api/src/controllers/v2/monitor.ts` `apps/api/src/controllers/v2/parse-upload.ts` | Absolute status, paging and upload links keep the path prefix the Pulse edge mounts this API under (`X-Forwarded-Prefix`, one lower-case segment); without the header they are unchanged |
 | PULSE-017 | `PULSE.md` | This index. |
 <!-- PULSE-MOD-END PULSE-017 -->

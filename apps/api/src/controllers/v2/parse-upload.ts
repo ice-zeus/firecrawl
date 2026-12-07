@@ -1,6 +1,9 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import { Request, Response, NextFunction } from "express";
+// PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: absolute links keep the /firecrawl prefix the edge forwards.
+import { pulsePublicOrigin } from "../../lib/pulse-public-origin";
+// PULSE-MOD-END PULSE-020
 import { Storage } from "@google-cloud/storage";
 import { v7 as uuidv7 } from "uuid";
 import { z } from "zod";
@@ -181,7 +184,9 @@ function cleanupExpiredLocalUploads(now = Date.now()) {
 function buildPublicBaseUrl(req: Request): string {
   const configured = config.PARSE_UPLOAD_PUBLIC_BASE_URL;
   if (configured) return configured.replace(/\/$/, "");
-  return `${req.protocol}://${req.host}`;
+  // PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: the upload URL keeps the forwarded prefix.
+  return pulsePublicOrigin(req);
+  // PULSE-MOD-END PULSE-020
 }
 
 function makeObjectPath(

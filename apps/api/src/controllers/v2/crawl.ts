@@ -1,4 +1,7 @@
 import { Response } from "express";
+// PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: absolute links keep the /firecrawl prefix the edge forwards.
+import { pulsePublicOrigin } from "../../lib/pulse-public-origin";
+// PULSE-MOD-END PULSE-020
 import { config } from "../../config";
 import { v7 as uuidv7 } from "uuid";
 import {
@@ -414,12 +417,16 @@ export async function crawlController(
     uuidv7(),
   );
 
-  const protocol = req.protocol;
+  // PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: the status URL keeps the forwarded prefix.
+  const origin = pulsePublicOrigin(req);
+  // PULSE-MOD-END PULSE-020
 
   return res.status(200).json({
     success: true,
     id,
-    url: `${protocol}://${req.host}/v2/crawl/${id}`,
+    // PULSE-MOD-BEGIN PULSE-020 2026-12-07 — Pulse: the status URL keeps the forwarded prefix.
+    url: `${origin}/v2/crawl/${id}`,
+    // PULSE-MOD-END PULSE-020
     ...(req.body.prompt && {
       promptGeneratedOptions: promptGeneratedOptions,
       finalCrawlerOptions: finalCrawlerOptions,
