@@ -60,7 +60,12 @@ describe("Pulse public origin", () => {
   it("no controller builds an absolute link from the bare protocol and host", () => {
     const root = join(__dirname, "../../controllers");
     const files = readdirSync(root, { recursive: true, encoding: "utf8" })
-      .filter(file => file.endsWith(".ts") && !file.includes("__tests__"));
+      .filter(
+        file =>
+          file.endsWith(".ts") &&
+          !file.endsWith(".test.ts") &&
+          !file.includes("__tests__"),
+      );
     expect(files.length).toBeGreaterThan(20);
     for (const file of files) {
       const source = readFileSync(join(root, file), "utf8");
